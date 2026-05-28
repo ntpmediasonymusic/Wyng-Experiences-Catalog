@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wyng Experiences — Catálogo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--black:#0a0a0a;--white:#f5f2ee;--cream:#ede9e3;--accent:#c8f23a;--gray:#888;--gray-light:#ddd9d3;--border:#e2ddd7;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--white);min-height:100vh;overflow-x:hidden;}
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:3rem 4rem;background:var(--black);position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;top:-40%;right:-20%;width:700px;height:700px;background:radial-gradient(circle,rgba(200,242,58,.12) 0%,transparent 70%);pointer-events:none;}
+  .hero-nav{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;}
+  .hero-logo{font-family:'DM Serif Display',serif;font-size:1.1rem;letter-spacing:.05em;}
+  .hero-logo span{color:var(--accent);}
+  .hero-badge{font-size:.7rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);border:1px solid #333;padding:6px 14px;border-radius:20px;}
+  .hero-main{position:relative;z-index:1;padding:4rem 0 2rem;}
+  .hero-eyebrow{font-size:.72rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;}
+  .hero-title{font-family:'DM Serif Display',serif;font-size:clamp(3.5rem,8vw,7rem);line-height:.95;max-width:900px;}
+  .hero-title em{font-style:italic;color:var(--accent);}
+  .hero-sub{font-size:1.05rem;color:var(--gray);max-width:480px;line-height:1.7;margin-top:2rem;font-weight:300;}
+  .hero-stats{display:flex;gap:3rem;padding-top:3rem;border-top:1px solid #1e1e1e;position:relative;z-index:1;flex-wrap:wrap;align-items:flex-end;}
+  .hero-stat-n{font-family:'DM Serif Display',serif;font-size:2.8rem;color:var(--white);line-height:1;}
+  .hero-stat-n span{color:var(--accent);font-size:1.8rem;}
+  .hero-stat-l{font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-top:4px;}
+  .scroll-hint{display:flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);cursor:pointer;transition:color .15s;margin-left:auto;padding-bottom:.4rem;}
+  .scroll-hint:hover{color:var(--accent);}
+  .scroll-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+  .hero-eyebrow{animation:fadeUp .6s ease both .1s;}
+  .hero-title{animation:fadeUp .6s ease both .2s;}
+  .hero-sub{animation:fadeUp .6s ease both .35s;}
+  .hero-stats{animation:fadeUp .6s ease both .5s;}
+  .catalog-section{background:var(--cream);color:var(--black);}
+  .filters-bar{position:sticky;top:0;z-index:100;background:var(--cream);border-bottom:1px solid var(--gray-light);padding:.9rem 4rem;}
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .filter-row+.filter-row{margin-top:7px;padding-top:7px;border-top:1px solid var(--gray-light);}
+  .f-label{font-size:.68rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--gray);margin-right:4px;white-space:nowrap;}
+  .f-divider{width:1px;height:18px;background:var(--gray-light);margin:0 4px;flex-shrink:0;}
+  .f-btn{font-family:'DM Sans',sans-serif;font-size:.74rem;font-weight:500;padding:5px 13px;border-radius:20px;border:1px solid var(--gray-light);background:transparent;color:#555;cursor:pointer;transition:all .15s;white-space:nowrap;}
+  .f-btn:hover{background:#e0dcd6;border-color:#bbb;}
+  .f-btn.active{background:var(--black);color:var(--accent);border-color:var(--black);}
+  .f-btn.metric-btn.active{background:#1a3a00;color:var(--accent);border-color:#3a7000;}
+  .f-select{font-family:'DM Sans',sans-serif;font-size:.74rem;font-weight:500;padding:5px 28px 5px 13px;border-radius:20px;border:1px solid var(--gray-light);background:#fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="%23999"/></svg>') no-repeat right 10px center;color:#555;cursor:pointer;appearance:none;-webkit-appearance:none;}
+  .f-select:focus{outline:none;border-color:#bbb;}
+  .catalog-body{padding:1.8rem 4rem 4rem;}
+  .catalog-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.4rem;}
+  .catalog-count{font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);}
+  .catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1px;background:var(--gray-light);border:1px solid var(--gray-light);}
+  .card{background:#fff;padding:1.4rem;position:relative;display:flex;flex-direction:column;gap:7px;transition:background .15s;}
+  .card:hover{background:#faf8f5;}
+  .card-num{position:absolute;top:1.1rem;right:1.1rem;font-family:'DM Serif Display',serif;font-size:1.6rem;font-style:italic;line-height:1;color:var(--accent);letter-spacing:-.02em;}
+  .card-tag{display:inline-flex;align-items:center;gap:5px;font-size:.65rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:12px;width:fit-content;}
+  .card-tag-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+  .card-launch{font-size:.7rem;font-weight:500;color:#aaa;letter-spacing:.04em;padding-right:2.2rem;}
+  .card-title{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--black);line-height:1.3;padding-right:2.2rem;}
+  .card-mechanic{font-size:.77rem;color:#777;font-style:italic;}
+  .card-obj{font-size:.66rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#999;}
+  .card-desc{font-size:.75rem;color:#666;line-height:1.55;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .card-metrics-badge{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:.68rem;font-weight:500;color:#1a8a00;cursor:pointer;width:fit-content;padding:4px 10px;background:#f0faf0;border-radius:20px;border:1px solid #c8efc8;transition:all .15s;}
+  .card-metrics-badge:hover{background:#e0f5e0;border-color:#9ad49a;}
+  .card-no-metrics{font-size:.68rem;color:#ccc;font-style:italic;margin-top:2px;}
+  .card-footer{margin-top:auto;padding-top:9px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+  .card-meta{display:flex;flex-direction:column;gap:2px;}
+  .card-region{font-size:.65rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#aaa;}
+  .card-status{font-size:.62rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;}
+  .status-live{color:#1db954;}.status-fin{color:#aaa;}.status-none{color:#ccc;}
+  .card-link{font-size:.72rem;font-weight:500;color:var(--black);text-decoration:none;display:flex;align-items:center;gap:4px;padding:5px 12px;border:1px solid var(--gray-light);border-radius:20px;transition:all .15s;flex-shrink:0;}
+  .card-link:hover{background:var(--black);color:var(--accent);border-color:var(--black);}
+  .empty-state{padding:4rem 2rem;text-align:center;color:var(--gray);font-size:.9rem;background:#fff;grid-column:1/-1;}
+  .cat-juego{background:#fef9ec;color:#8a6c00;}.cat-juego .card-tag-dot{background:#d4a017;}
+  .cat-ugclab{background:#edf7f2;color:#1a6645;}.cat-ugclab .card-tag-dot{background:#2eaa6d;}
+  .cat-ugcmsg{background:#eaf5ee;color:#1a5e40;}.cat-ugcmsg .card-tag-dot{background:#22a85a;}
+  .cat-ugcvid{background:#e8f6f0;color:#116040;}.cat-ugcvid .card-tag-dot{background:#1e9e55;}
+  .cat-quiz{background:#eef4ff;color:#2a52a0;}.cat-quiz .card-tag-dot{background:#4a7ee0;}
+  .cat-tematica{background:#fdf0f5;color:#922456;}.cat-tematica .card-tag-dot{background:#d44082;}
+  .cat-tarjeta{background:#f0f4ff;color:#2940a0;}.cat-tarjeta .card-tag-dot{background:#4a64d4;}
+  .cat-media{background:#f0faf4;color:#1a6635;}.cat-media .card-tag-dot{background:#2da85a;}
+  .cat-formulario{background:#fff4ee;color:#9a3e1a;}.cat-formulario .card-tag-dot{background:#e0622a;}
+  .cat-landing{background:#f5f5f5;color:#555;}.cat-landing .card-tag-dot{background:#888;}
+  .cat-smartlink{background:#f5f0ff;color:#5a3a9a;}.cat-smartlink .card-tag-dot{background:#9a6ee0;}
+  .cat-playlist{background:#edfaf4;color:#107050;}.cat-playlist .card-tag-dot{background:#1db954;}
+  .cat-mapa{background:#fff8ec;color:#885500;}.cat-mapa .card-tag-dot{background:#cc8800;}
+  .cat-registro{background:#fdf5ff;color:#7a3090;}.cat-registro .card-tag-dot{background:#b045e0;}
+  .cat-calendario{background:#fff0f0;color:#a03030;}.cat-calendario .card-tag-dot{background:#e05050;}
+  .cat-generador{background:#f0faff;color:#1a5a8a;}.cat-generador .card-tag-dot{background:#2a8ad4;}
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center;padding:1.5rem;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:#fff;color:var(--black);border-radius:12px;width:100%;max-width:520px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.3);}
+  .modal-header{background:var(--black);padding:1.4rem 1.6rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;}
+  .modal-header-left{display:flex;flex-direction:column;gap:6px;}
+  .modal-tag{display:inline-flex;align-items:center;gap:5px;font-size:.62rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:12px;width:fit-content;}
+  .modal-title{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--white);line-height:1.2;}
+  .modal-launch{font-size:.72rem;color:var(--gray);}
+  .modal-close{background:none;border:none;color:var(--gray);font-size:1.4rem;cursor:pointer;line-height:1;padding:0;flex-shrink:0;transition:color .15s;}
+  .modal-close:hover{color:var(--white);}
+  .modal-body{padding:1.4rem 1.6rem;display:flex;flex-direction:column;gap:1.2rem;}
+  .modal-desc{font-size:.82rem;color:#555;line-height:1.65;}
+  .modal-metrics-title{font-size:.65rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:#aaa;margin-bottom:.6rem;}
+  .modal-metrics-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--gray-light);border:1px solid var(--gray-light);border-radius:8px;overflow:hidden;}
+  .modal-metric{background:#fff;padding:.8rem .9rem;display:flex;flex-direction:column;gap:3px;}
+  .modal-metric-val{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--black);line-height:1;font-style:italic;}
+  .modal-metric-val.green{color:#1a8a00;}
+  .modal-metric-name{font-size:.62rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:#aaa;}
+  .modal-metric-full{font-size:.7rem;color:#999;margin-top:1px;}
+  .modal-no-metrics{font-size:.8rem;color:#aaa;font-style:italic;padding:.5rem 0;}
+  .modal-footer{padding:1rem 1.6rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+  .modal-region{font-size:.65rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#aaa;}
+  .modal-link{font-size:.78rem;font-weight:500;color:var(--black);text-decoration:none;display:flex;align-items:center;gap:5px;padding:7px 16px;border:1px solid var(--gray-light);border-radius:20px;transition:all .15s;}
+  .modal-link:hover{background:var(--black);color:var(--accent);border-color:var(--black);}
+  footer{background:var(--black);padding:2rem 4rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1a1a1a;}
+  footer p{font-size:.72rem;color:#444;letter-spacing:.05em;}
+  @media(max-width:768px){.hero,.catalog-body,.filters-bar,footer{padding-left:1.5rem;padding-right:1.5rem;}.catalog-grid{grid-template-columns:1fr;}.hero-stats{gap:1.5rem;}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <nav class="hero-nav">
+    <div class="hero-logo">Beyonder<span>.</span> &times; Wyng</div>
+    <div class="hero-badge">Catálogo de Experiencias 2023&ndash;2026</div>
+  </nav>
+  <div class="hero-main">
+    <p class="hero-eyebrow">Experiencias digitales para fans</p>
+    <h1 class="hero-title">Cada lanzamiento<br>merece una <em>experiencia</em><br>memorable.</h1>
+    <p class="hero-sub">Catálogo completo de mecánicas interactivas, juegos, UGC y experiencias temáticas creadas para Sony Music y sus artistas.</p>
+  </div>
+  <div class="hero-stats">
+    <div><div class="hero-stat-n">95<span>+</span></div><div class="hero-stat-l">Experiencias producidas</div></div>
+    <div><div class="hero-stat-n">6</div><div class="hero-stat-l">Regiones</div></div>
+    <div><div class="hero-stat-n">14</div><div class="hero-stat-l">Tipos de mecánica</div></div>
+    <div class="scroll-hint" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">
+      <div class="scroll-dot"></div>Ver catálogo completo
+    </div>
+  </div>
+</section>
+
+<section class="catalog-section" id="catalog">
+  <div class="filters-bar">
+    <div class="filter-row">
+      <span class="f-label">Región</span>
+      <button class="f-btn active" data-region="all">Todas</button>
+      <button class="f-btn" data-region="México">México</button>
+      <button class="f-btn" data-region="US Latin">US Latin</button>
+      <button class="f-btn" data-region="Argentina">Argentina</button>
+      <button class="f-btn" data-region="Chile">Chile</button>
+      <button class="f-btn" data-region="CAC">CAC</button>
+      <div class="f-divider"></div>
+      <span class="f-label">Año</span>
+      <button class="f-btn active" data-year="all">Todos</button>
+      <button class="f-btn" data-year="2023">2023</button>
+      <button class="f-btn" data-year="2024">2024</button>
+      <button class="f-btn" data-year="2025">2025</button>
+      <button class="f-btn" data-year="2026">2026</button>
+    </div>
+    <div class="filter-row">
+      <span class="f-label">Tipo</span>
+      <button class="f-btn active" data-cat="all">Todos</button>
+      <button class="f-btn" data-cat="Juego interactivo">🎮 Juego</button>
+      <button class="f-btn" data-cat="UGC / Photo Lab">📸 Photo Lab</button>
+      <button class="f-btn" data-cat="UGC / Mensajes">💬 UGC Mensajes</button>
+      <button class="f-btn" data-cat="UGC / Video">🎬 UGC Video</button>
+      <button class="f-btn" data-cat="Quiz / Trivia">🧠 Quiz</button>
+      <button class="f-btn" data-cat="Experiencia temática / UI">✨ Temática</button>
+      <button class="f-btn" data-cat="Tarjeta / Dedicatoria">💌 Tarjeta</button>
+      <button class="f-btn" data-cat="Formulario / Concurso">🏆 Concurso</button>
+      <button class="f-btn" data-cat="Registro / Fanbase">👥 Registro</button>
+      <button class="f-btn" data-cat="Playlist / Spotify">🎵 Spotify</button>
+      <button class="f-btn" data-cat="Smartlink / Link Hub">🔗 Link Hub</button>
+      <button class="f-btn" data-cat="Generador visual / Descargable">🖼️ Generador</button>
+      <button class="f-btn" data-cat="Mapa interactivo">🗺️ Mapa</button>
+    </div>
+    <div class="filter-row">
+      <span class="f-label">Artista</span>
+      <select id="artist-select" class="f-select"></select>
+    </div>
+    <div class="filter-row">
+      <span class="f-label">Métricas</span>
+      <button class="f-btn metric-btn active" data-metric="all">Todas</button>
+      <button class="f-btn metric-btn" data-metric="has_metrics">Con métricas</button>
+      <div class="f-divider"></div>
+      <span class="f-label">Engagement</span>
+      <button class="f-btn metric-btn" data-metric="eng_high">ER &ge; 50%</button>
+      <button class="f-btn metric-btn" data-metric="eng_mid">ER 20&ndash;49%</button>
+      <button class="f-btn metric-btn" data-metric="eng_low">ER &lt; 20%</button>
+      <div class="f-divider"></div>
+      <span class="f-label">Opt-Ins</span>
+      <button class="f-btn metric-btn" data-metric="optin_1k">&ge; 1,000</button>
+      <button class="f-btn metric-btn" data-metric="optin_500">&ge; 500</button>
+      <div class="f-divider"></div>
+      <span class="f-label">Sesiones</span>
+      <button class="f-btn metric-btn" data-metric="sess_10k">&ge; 10,000</button>
+      <button class="f-btn metric-btn" data-metric="sess_1k">&ge; 1,000</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" id="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <span class="modal-tag" id="modal-tag"></span>
+          <div class="modal-title" id="modal-title"></div>
+          <div class="modal-launch" id="modal-launch"></div>
+        </div>
+        <button class="modal-close" onclick="closeModalDirect()">&#x2715;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-desc" id="modal-desc"></div>
+        <div>
+          <div class="modal-metrics-title">Métricas de performance</div>
+          <div id="modal-metrics-content"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-region" id="modal-region"></span>
+        <a class="modal-link" id="modal-link" href="#" target="_blank">Ver experiencia &#x2197;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="catalog-body">
+    <div class="catalog-meta"><span class="catalog-count" id="catalog-count">95 experiencias</span></div>
+    <div class="catalog-grid" id="catalog-grid"></div>
+  </div>
+</section>
+
+<footer>
+  <p style="color:#666">Beyonder Agency &times; Sony Music Entertainment</p>
+  <p>Catálogo Wyng 2023&ndash;2026</p>
+</footer>
+
+<script>
+var CAT_INFO = {
+  'Juego interactivo':               {cls:'cat-juego',     lbl:'Juego interactivo'},
+  'UGC / Photo Lab':                 {cls:'cat-ugclab',    lbl:'UGC / Photo Lab'},
+  'UGC / Mensajes':                  {cls:'cat-ugcmsg',    lbl:'UGC / Mensajes'},
+  'UGC / Video':                     {cls:'cat-ugcvid',    lbl:'UGC / Video'},
+  'Quiz / Trivia':                   {cls:'cat-quiz',      lbl:'Quiz / Trivia'},
+  'Experiencia tem\u00e1tica / UI':  {cls:'cat-tematica',  lbl:'Exp. tem\u00e1tica'},
+  'Tarjeta / Dedicatoria':           {cls:'cat-tarjeta',   lbl:'Tarjeta / Dedicatoria'},
+  'Media / Player':                  {cls:'cat-media',     lbl:'Media / Player'},
+  'Formulario / Concurso':           {cls:'cat-formulario',lbl:'Formulario / Concurso'},
+  'Landing informativa / Contenido': {cls:'cat-landing',   lbl:'Landing / Contenido'},
+  'Smartlink / Link Hub':            {cls:'cat-smartlink', lbl:'Smartlink / Link Hub'},
+  'Playlist / Spotify':              {cls:'cat-playlist',  lbl:'Spotify Playlist'},
+  'Mapa interactivo':                {cls:'cat-mapa',      lbl:'Mapa interactivo'},
+  'Registro / Fanbase':              {cls:'cat-registro',  lbl:'Registro / Fanbase'},
+  'Calendario / Unlock diario':      {cls:'cat-calendario',lbl:'Calendario / Unlock'},
+  'Generador visual / Descargable':  {cls:'cat-generador', lbl:'Generador visual'}
+};
+
+var campaigns = [
+  {id:1,  year:2023, region:'M\u00e9xico',    artist:'Yuridia',                              launch:'Ll\u00e9vate',                           title:'Yuridia | Ll\u00e9vate',                                  cat:'Juego interactivo',              mechanic:'Darts game',                               obj:'Pre-save / Streaming',   status:'',           url:'https://sme.wyng.com/653061fab5e89ca587b87786',           desc:'Landing gamificada para Yuridia: el fan interact\u00faa con darts game para descubrir contenido y reforzar el concepto visual del sencillo.',                                                              metrics:null},
+  {id:2,  year:2024, region:'M\u00e9xico',    artist:'Alejandro Sanz',                       launch:'Hoy no me siento bien',                  title:'Alejandro Sanz | Hoy no me siento bien',                  cat:'Quiz / Trivia',                  mechanic:'Multiple choice / scoreboard',             obj:'Engagement',             status:'',           url:'https://sme.wyng.com/679a8ba00e6c48820c71fe21',           desc:'Landing de trivia: el fan responde preguntas del sencillo y completa el flujo para participar o demostrar qu\u00e9 tan fan es.',                                                                            metrics:null},
+  {id:3,  year:2024, region:'M\u00e9xico',    artist:'Alejandro Sanz',                       launch:'Palmeras en el Jard\u00edn',              title:'Alejandro Sanz | Palmeras en el Jard\u00edn',             cat:'UGC / Photo Lab',                mechanic:'Planta una semilla',                       obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/672117f0fae891972b1f310c',           desc:'Experiencia UGC visual: el fan sube o personaliza una imagen para crear una pieza relacionada con el lanzamiento y compartirla en redes.',                                                                 metrics:null},
+  {id:4,  year:2024, region:'M\u00e9xico',    artist:'Alex Fernandez',                       launch:'Estoy A Un Trago M\u00e1s',               title:'Alex Fernandez | Estoy A Un Trago M\u00e1s',              cat:'Juego interactivo',              mechanic:'Last drink',                               obj:'Pre-save / Streaming',   status:'',           url:'https://sme.wyng.com/664fe4c85991c231fece5962',           desc:'Landing gamificada: el fan interact\u00faa con la mec\u00e1nica last drink para descubrir contenido y reforzar el concepto visual del sencillo.',                                                           metrics:null},
+  {id:5,  year:2024, region:'M\u00e9xico',    artist:'Christian Nodal',                      launch:'La corazonada',                          title:'Christian Nodal | La corazonada',                         cat:'Juego interactivo',              mechanic:'Yes/No swipe',                             obj:'Engagement',             status:'',           url:'https://sme.wyng.com/66fed9aa994c3d84b23c27e5',           desc:'Landing gamificada: el fan interact\u00faa con yes/no swipe para descubrir contenido y reforzar el concepto visual del sencillo.',                                                                          metrics:null},
+  {id:6,  year:2024, region:'M\u00e9xico',    artist:'Eden Mu\u00f1oz',                      launch:'Lejos Estamos Mejor',                    title:'Eden Mu\u00f1oz | Lejos Estamos Mejor',                   cat:'Tarjeta / Dedicatoria',          mechanic:'Write & Read the letter',                  obj:'Engagement',             status:'',           url:'https://sme.wyng.com/68070c05fb6134c9ecc0cdc2',           desc:'Experiencia de dedicatoria: el fan crea una carta personalizada inspirada en el sencillo para compartir y generar conexi\u00f3n emocional.',                                                                metrics:{sessions:36,   er:28, engaged:10,  submissions:6,    optins:12,   completion:14, ctr:3}},
+  {id:7,  year:2024, region:'M\u00e9xico',    artist:'Eden Mu\u00f1oz & Fuerza Regida',      launch:'Money Edition',                          title:'Eden Mu\u00f1oz & Fuerza Regida | Money Edition',          cat:'Juego interactivo',              mechanic:'Slot machine',                             obj:'Pre-save / Streaming',   status:'',           url:'https://sme.wyng.com/6524e7f7c912189383beecb6',           desc:'Landing gamificada: el fan interact\u00faa con slot machine para descubrir contenido y reforzar el concepto visual del sencillo.',                                                                           metrics:null},
+  {id:8,  year:2024, region:'M\u00e9xico',    artist:'Emilia',                               launch:'.mp3',                                   title:'Emilia | .mp3',                                           cat:'Experiencia tem\u00e1tica / UI', mechanic:'EmiliaSpace / MySpace',                    obj:'Engagement',             status:'',           url:'https://sme.wyng.com/653b3b20ec0cc34952e4afe4',           desc:'Landing tem\u00e1tica: interfaz conceptual estilo MySpace para reforzar la identidad est\u00e9tica del lanzamiento y generar interacci\u00f3n.',                                                              metrics:null},
+  {id:9,  year:2024, region:'M\u00e9xico',    artist:'Kany Garc\u00eda',                     launch:'Garc\u00eda',                             title:'Kany Garc\u00eda | Garc\u00eda',                          cat:'Mapa interactivo',               mechanic:'Tour interactivo de ciudades',             obj:'Engagement',             status:'',           url:'https://sme.wyng.com/663d2f226ad7d98608a0de52',           desc:'Experiencia de mapa: recorrido visual interactivo del \u00e1lbum para explorar ciudades, momentos y contenido asociado.',                                                                                    metrics:null},
+  {id:10, year:2024, region:'M\u00e9xico',    artist:'Kenia Os & \u00c1lvaro D\u00edaz',     launch:'Bobo',                                   title:'Kenia Os & \u00c1lvaro D\u00edaz | Bobo',                 cat:'Juego interactivo',              mechanic:'Claw machine',                             obj:'Pre-save / Streaming',   status:'',           url:'https://claw-machine-ruddy.vercel.app/',                  desc:'Landing gamificada: el fan interact\u00faa con claw machine para descubrir contenido y reforzar el concepto visual del sencillo.',                                                                           metrics:{sessions:28,   er:11, engaged:3,   submissions:1,    optins:2,    completion:4,  ctr:4}},
+  {id:11, year:2024, region:'M\u00e9xico',    artist:'Kenia Os',                             launch:'La OG',                                  title:'Kenia Os | La OG',                                        cat:'Experiencia tem\u00e1tica / UI', mechanic:'Animated background',                      obj:'Engagement',             status:'',           url:'https://sme.wyng.com/67c8b09a528b206f506be36d',           desc:'Landing tem\u00e1tica: animated background que refuerza la identidad est\u00e9tica del sencillo.',                                                                                                           metrics:{sessions:10,   er:30, engaged:3,   submissions:1,    optins:1,    completion:10, ctr:0}},
+  {id:12, year:2024, region:'M\u00e9xico',    artist:'Lali & Miranda!',                      launch:'Mejor Que Vos',                          title:'Lali & Miranda! | Mejor Que Vos',                         cat:'Juego interactivo',              mechanic:'Ruleta',                                   obj:'Engagement',             status:'',           url:'https://sme.wyng.com/67b50e786c5eae5f8cf174e9',           desc:'Landing gamificada con ruleta para descubrir contenido y reforzar el concepto visual del sencillo.',                                                                                                         metrics:null},
+  {id:13, year:2024, region:'M\u00e9xico',    artist:'Lila Downs',                           launch:'Altar de D\u00eda de Muertos',            title:'Lila Downs | Altar de D\u00eda de Muertos',               cat:'Landing informativa / Contenido',mechanic:'Landing promocional',                      obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/67055d85c653919189835005',           desc:'Landing promocional: presenta contenido clave del lanzamiento y dirige al fan hacia la acci\u00f3n principal.',                                                                                              metrics:null},
+  {id:14, year:2024, region:'M\u00e9xico',    artist:'Matisse',                              launch:'Qu\u00e9 Esperabas',                      title:'Matisse | Qu\u00e9 Esperabas',                            cat:'Media / Player',                 mechanic:'Reproductor de audio',                     obj:'Pre-save / Streaming',   status:'',           url:'https://sme.wyng.com/67c20999ff01150578c438bb',           desc:'Landing de consumo de contenido: integra audio o preescucha para impulsar descubrimiento y reproducci\u00f3n.',                                                                                              metrics:null},
+  {id:15, year:2024, region:'M\u00e9xico',    artist:'Matisse',                              launch:'Una Navidad Con Matisse',                 title:'Matisse | Una Navidad Con Matisse',                        cat:'Media / Player',                 mechanic:'Background video',                         obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/67366381b055a5c091a62dc6',           desc:'Landing de consumo de contenido con background video para impulsar descubrimiento y permanencia en la experiencia.',                                                                                         metrics:null},
+  {id:16, year:2024, region:'M\u00e9xico',    artist:'Natalia Lafourcade',                   launch:'Cancionera',                             title:'Natalia Lafourcade | Cancionera',                          cat:'Smartlink / Link Hub',           mechanic:'Linkfire hub',                             obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/67dc8915b20ffa0fa69a3e22',           desc:'Hub de enlaces: centraliza accesos a streaming, videos, redes y contenidos clave del lanzamiento.',                                                                                                          metrics:null},
+  {id:17, year:2024, region:'M\u00e9xico',    artist:'Rich Mafia',                           launch:'Como PACMAN',                            title:'Rich Mafia | Como PACMAN',                                cat:'Quiz / Trivia',                  mechanic:'Completa la canci\u00f3n',                  obj:'Engagement',             status:'',           url:'https://sme.wyng.com/6724137b89502115cbade675',           desc:'Landing de trivia: el fan completa fragmentos de la canci\u00f3n para demostrar qu\u00e9 tan fan es.',                                                                                                       metrics:null},
+  {id:18, year:2024, region:'M\u00e9xico',    artist:'Thal\u00eda',                          launch:'Navidad Melanc\u00f3lica',                title:'Thal\u00eda | Navidad Melanc\u00f3lica',                  cat:'UGC / Photo Lab',                mechanic:'Creador de esferas navide\u00f1as',         obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/6737ac1c73658f482123e3bd',           desc:'Experiencia UGC visual: el fan crea y personaliza una esfera navide\u00f1a relacionada con el sencillo para compartir en redes.',                                                                             metrics:null},
+  {id:19, year:2024, region:'M\u00e9xico',    artist:'TULI',                                 launch:'Linkfire',                               title:'TULI | Linkfire',                                         cat:'Smartlink / Link Hub',           mechanic:'Hub de enlaces a plataformas',             obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/67907350ddba17fa9e14c8c9',           desc:'Hub de enlaces: centraliza accesos a streaming, videos, redes y contenidos clave del lanzamiento.',                                                                                                          metrics:null},
+  {id:20, year:2024, region:'M\u00e9xico',    artist:'Vicente Fern\u00e1ndez',               launch:'Vicente Fern\u00e1ndez',                  title:'Vicente Fern\u00e1ndez | Ruleta',                         cat:'Juego interactivo',              mechanic:'Ruleta',                                   obj:'Engagement',             status:'',           url:'https://sme.wyng.com/682e2efb579d5eb3e71b45f3',           desc:'Landing gamificada con ruleta para descubrir contenido relacionado con el artista.',                                                                                                                          metrics:null},
+  {id:21, year:2024, region:'M\u00e9xico',    artist:'Yeri Mua',                             launch:'El No Es Tuyo',                          title:'Yeri Mua | El No Es Tuyo',                                cat:'Experiencia tem\u00e1tica / UI', mechanic:'Animations',                               obj:'Engagement',             status:'',           url:'https://sme.wyng.com/67e4ac9a3bc0ca419e186b4f',           desc:'Landing tem\u00e1tica con animations para reforzar la identidad est\u00e9tica del sencillo y generar interacci\u00f3n.',                                                                                       metrics:null},
+  {id:22, year:2024, region:'M\u00e9xico',    artist:'Yeri Mua',                             launch:'Se Buscan Fans',                         title:'Yeri Mua | Se Buscan Fans',                               cat:'Registro / Fanbase',             mechanic:'Formulario de registro',                   obj:'Fanbase / Comunidad',    status:'',           url:'https://sme.wyng.com/67489a67b593b8aa10264abb',           desc:'Landing de registro: el fan deja sus datos para sumarse a la base de fans y recibir novedades y futuras din\u00e1micas.',                                                                                     metrics:{sessions:21,   er:48, engaged:10,  submissions:2,    optins:4,    completion:5,  ctr:0}},
+  {id:23, year:2024, region:'M\u00e9xico',    artist:'Yuri',                                 launch:'Y Sus Amigos del Regional',              title:'Yuri | Y Sus Amigos del Regional Mexicano',               cat:'Quiz / Trivia',                  mechanic:'Quiz multiple choice',                     obj:'Engagement',             status:'',           url:'https://sme.wyng.com/67a3d1355f41638654d0ff8c',           desc:'Landing de trivia: el fan responde preguntas sobre el \u00e1lbum para participar y demostrar qu\u00e9 tan fan es.',                                                                                          metrics:null},
+  {id:24, year:2024, region:'M\u00e9xico',    artist:'Yuridia & Los \u00c1ngeles Azules',    launch:'Felic\u00edtalo',                         title:'Yuridia & Los \u00c1ngeles Azules | Felic\u00edtalo',     cat:'Tarjeta / Dedicatoria',          mechanic:'Greeting card',                            obj:'Engagement',             status:'',           url:'https://sme.wyng.com/6634a69d322b412770e123c9',           desc:'Experiencia de dedicatoria: el fan crea un mensaje personalizado para compartir y generar conexi\u00f3n emocional.',                                                                                          metrics:{sessions:6,    er:17, engaged:1,   submissions:1,    optins:0,    completion:17, ctr:17}},
+  {id:25, year:2024, region:'M\u00e9xico',    artist:'Yuridia & Los \u00c1ngeles Azules',    launch:'Felic\u00edtalo',                         title:'Yuridia & LAA | Felic\u00edtalo \u2014 Star Cards',        cat:'Tarjeta / Dedicatoria',          mechanic:'Star cards + pre-save',                    obj:'Pre-save / Streaming',   status:'',           url:'https://sme.wyng.com/66176e42bd0ef77287a9faa8',           desc:'Versi\u00f3n star cards del flujo con integraci\u00f3n de pre-save y captura de datos en Sony Music Fans.',                                                                                                   metrics:null},
+  {id:26, year:2024, region:'M\u00e9xico',    artist:'Yuridia',                              launch:'Literal',                                title:'Yuridia | Literal',                                       cat:'Juego interactivo',              mechanic:'Pick flowers',                             obj:'Pre-save / Streaming',   status:'',           url:'https://sme.wyng.com/66739827d55145fd16603b39',           desc:'Landing gamificada: el fan interact\u00faa con pick flowers para descubrir contenido y reforzar el concepto del sencillo.',                                                                                    metrics:null},
+  {id:27, year:2024, region:'US Latin',       artist:'Emilia',                               launch:'.mp3',                                   title:'Emilia | Create Your Perfect Playlist',                   cat:'Playlist / Spotify',             mechanic:'Generador de playlist con Spotify',        obj:'Engagement',             status:'',           url:'https://sme.wyng.com/6673c0f113d029ed30889de3',           desc:'Generador musical: el fan crea una playlist personalizada vinculada al lanzamiento conectando la experiencia con consumo en Spotify.',                                                                        metrics:null},
+  {id:28, year:2024, region:'US Latin',       artist:'Rauw Alejandro',                       launch:'Cosa Nuestra',                           title:'Rauw Alejandro | Passport',                               cat:'Landing informativa / Contenido',mechanic:'Passport content unlock',                  obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/66e0e5b156a9460c829b2a08',           desc:'Landing tipo pasaporte: desbloqueo de contenido clave que dirige al fan hacia la acci\u00f3n principal.',                                                                                                    metrics:{sessions:265,  er:15, engaged:39,  submissions:21,   optins:20,   completion:7,  ctr:0}},
+  {id:29, year:2024, region:'US Latin',       artist:'Shakira',                              launch:'Las Mujeres Ya No Lloran',               title:'Shakira | Create Your Perfect Playlist',                  cat:'Playlist / Spotify',             mechanic:'Generador de playlist con Spotify',        obj:'Engagement',             status:'',           url:'https://sme.wyng.com/66609b350c9b8bc39ae21bfd',           desc:'Generador musical: el fan crea una playlist personalizada conectando la experiencia con consumo en Spotify.',                                                                                                 metrics:{sessions:25590,er:31, engaged:7880,submissions:3110, optins:6216, completion:7,  ctr:0}},
+  {id:30, year:2024, region:'Argentina',      artist:'TULI',                                 launch:'—',                                      title:'TULI | Links',                                            cat:'Smartlink / Link Hub',           mechanic:'P\u00e1gina con links clave',               obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/679070af767d435c9130d8b4',           desc:'Hub de enlaces: centraliza accesos a streaming, videos, redes y contenidos clave del lanzamiento.',                                                                                                          metrics:null},
+  {id:31, year:2025, region:'M\u00e9xico',    artist:'Alejandro Sanz & Rels B',              launch:'No Me Tires Flores',                     title:'Alejandro Sanz & Rels B | No Me Tires Flores',            cat:'Landing informativa / Contenido',mechanic:'Block content',                             obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/68d1c982ed30265127515cdf',           desc:'Landing block content: organiza la informaci\u00f3n de campa\u00f1a y dirige al fan hacia la acci\u00f3n principal.',                                                                                          metrics:{sessions:24,   er:13, engaged:3,   submissions:0,    optins:0,    completion:0,  ctr:4}},
+  {id:32, year:2025, region:'M\u00e9xico',    artist:'Becky G',                              launch:'Hablamos Ma\u00f1ana',                    title:'Becky G | Hablamos Ma\u00f1ana',                          cat:'UGC / Photo Lab',                mechanic:'Postcard Photo Lab',                       obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/69326c6c346d8aae7bb36c79',           desc:'Experiencia UGC: el fan crea una postal personalizada relacionada con el sencillo para compartir en redes.',                                                                                                  metrics:{sessions:611,  er:37, engaged:228, submissions:149,  optins:194,  completion:23, ctr:3}},
+  {id:33, year:2025, region:'M\u00e9xico',    artist:'CA7RIEL & Paco Amoroso',               launch:'Gana un vinilo de PAPOTA',               title:'CA7RIEL & Paco Amoroso | Gana un vinilo de PAPOTA',       cat:'Formulario / Concurso',          mechanic:'Open-ended question + concurso',           obj:'Conversi\u00f3n / Concurso',status:'',         url:'https://sme.wyng.com/6929dceeef0fe168ecadf4ce',           desc:'Landing de concurso: el fan responde una pregunta abierta y participa por un vinilo de PAPOTA.',                                                                                                             metrics:{sessions:321,  er:81, engaged:261, submissions:172,  optins:256,  completion:51, ctr:3}},
+  {id:34, year:2025, region:'M\u00e9xico',    artist:'CA7RIEL & Paco Amoroso',               launch:'Fans',                                   title:'CA7RIEL & Paco Amoroso | Fans',                           cat:'Registro / Fanbase',             mechanic:'Registro con animations',                  obj:'Fanbase / Comunidad',    status:'',           url:'https://sme.wyng.com/689d2d61697bab7dfdf3f5d1',           desc:'Landing de registro: el fan deja sus datos para sumarse a la comunidad y recibir novedades.',                                                                                                                 metrics:{sessions:19,   er:37, engaged:7,   submissions:0,    optins:0,    completion:0,  ctr:5}},
+  {id:35, year:2025, region:'M\u00e9xico',    artist:'Matisse',                              launch:'Conmigo Sin Ti',                         title:'Cantar con Matisse | Conmigo Sin Ti',                      cat:'Media / Player',                 mechanic:'Background video',                         obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/6900241bbc1fd28666bab2d0',           desc:'Landing de consumo de contenido: background video para impulsar descubrimiento y reproducci\u00f3n.',                                                                                                         metrics:{sessions:2040, er:21, engaged:430, submissions:111,  optins:198,  completion:5,  ctr:5}},
+  {id:36, year:2025, region:'M\u00e9xico',    artist:'Camila',                               launch:'Celebra los 20 a\u00f1os de Camila',     title:'Celebra los 20 a\u00f1os de Camila',                      cat:'UGC / Video',                    mechanic:'Video upload TikTok/Reels',                obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/6916328efc791151dfe69cb9',           desc:'Concurso UGC: el fan crea un video en TikTok/Reels celebrando los 20 a\u00f1os, registra sus datos y comparte el link para participar.',                                                                      metrics:{sessions:644,  er:32, engaged:207, submissions:40,   optins:59,   completion:6,  ctr:2}},
+  {id:37, year:2025, region:'M\u00e9xico',    artist:'Debi Nova',                            launch:'Todo Puede Convertirse En Canci\u00f3n', title:'Debi Nova | Todo Puede Convertirse En Canci\u00f3n',      cat:'Tarjeta / Dedicatoria',          mechanic:'Choose a card',                            obj:'Engagement',             status:'',           url:'https://sme.wyng.com/6882c98ab53a8fbb5a02344a',           desc:'Experiencia de dedicatoria: el fan elige una tarjeta personalizada para compartir y generar conexi\u00f3n emocional.',                                                                                        metrics:{sessions:20,   er:25, engaged:5,   submissions:5,    optins:5,    completion:25, ctr:0}},
+  {id:38, year:2025, region:'M\u00e9xico',    artist:'Sony Music',                           launch:'D\u00eda Internacional del Vinilo 2025', title:'D\u00eda Internacional del Vinilo 2025',                  cat:'Landing informativa / Contenido',mechanic:'Landing promocional',                      obj:'Conversi\u00f3n / Concurso',status:'',         url:'https://sme.wyng.com/68955ebb90bf7212ee30ed2a',           desc:'Landing promocional: presenta contenido clave y dirige al fan hacia la acci\u00f3n de concurso.',                                                                                                            metrics:{sessions:20,   er:15, engaged:3,   submissions:14,   optins:28,   completion:10, ctr:10}},
+  {id:39, year:2025, region:'M\u00e9xico',    artist:'Emilia',                               launch:'Perfectas',                              title:'Emilia | Perfectas',                                      cat:'UGC / Photo Lab',                mechanic:'Photo Lab',                                obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/68a6380ec1904066c2c0d2c7',           desc:'Experiencia UGC visual: el fan personaliza una imagen relacionada con el sencillo para compartir en galer\u00eda o redes.',                                                                                   metrics:null},
+  {id:40, year:2025, region:'M\u00e9xico',    artist:'Juan Gabriel',                         launch:'45\u00ba Aniversario de Recuerdos',      title:'Juan Gabriel | 45\u00ba Aniversario de Recuerdos',        cat:'Quiz / Trivia',                  mechanic:'Multiple choice',                          obj:'Engagement',             status:'',           url:'https://sme.wyng.com/67e230ec528b0771b5dc1f38',           desc:'Landing de trivia: el fan responde preguntas sobre el aniversario para participar.',                                                                                                                          metrics:{sessions:5,    er:40, engaged:2,   submissions:1,    optins:1,    completion:20, ctr:20}},
+  {id:41, year:2025, region:'M\u00e9xico',    artist:'Jumbo',                                launch:'Fans',                                   title:'Jumbo | Fans',                                            cat:'Registro / Fanbase',             mechanic:'Popup form',                               obj:'Fanbase / Comunidad',    status:'',           url:'https://sme.wyng.com/691635b47762c7af5d931f6d',           desc:'Landing de registro: el fan deja sus datos para sumarse a la base de fans y recibir novedades.',                                                                                                              metrics:{sessions:405,  er:61, engaged:248, submissions:165,  optins:255,  completion:40, ctr:7}},
+  {id:42, year:2025, region:'M\u00e9xico',    artist:'Kenia Os',                             launch:'Registro Kenini',                        title:'Kenia Os | Registro Kenini',                              cat:'Registro / Fanbase',             mechanic:'Popup form',                               obj:'Fanbase / Comunidad',    status:'',           url:'https://sme.wyng.com/64a4c50e5b52f116d9d9672b',           desc:'Landing de registro: el fan deja sus datos para sumarse a la comunidad Kenini y recibir novedades exclusivas.',                                                                                               metrics:{sessions:1700, er:74, engaged:1250,submissions:934,  optins:1721, completion:53, ctr:5}},
+  {id:43, year:2025, region:'M\u00e9xico',    artist:'Leonel Garc\u00eda',                   launch:'El Show',                                title:'Leonel Garc\u00eda | El Show',                            cat:'Landing informativa / Contenido',mechanic:'Edici\u00f3n especial',                      obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/694231f076afb9015cbbc384',           desc:'Landing promocional: presenta contenido clave del lanzamiento y dirige al fan hacia la acci\u00f3n principal.',                                                                                               metrics:{sessions:34,   er:50, engaged:17,  submissions:4,    optins:5,    completion:12, ctr:0}},
+  {id:44, year:2025, region:'M\u00e9xico',    artist:'Marcos Villalobos & Omar Camacho',     launch:'Marcos Villalobos & Omar Camacho',       title:'Marcos Villalobos & Omar Camacho',                        cat:'Experiencia tem\u00e1tica / UI', mechanic:'Animated banner',                          obj:'Engagement',             status:'',           url:'https://sme.wyng.com/68e5758f2410378dde78b975',           desc:'Landing tem\u00e1tica con animated banner para reforzar la identidad est\u00e9tica de la campa\u00f1a.',                                                                                                       metrics:{sessions:283,  er:15, engaged:43,  submissions:0,    optins:0,    completion:0,  ctr:10}},
+  {id:45, year:2025, region:'M\u00e9xico',    artist:'Mon Laferte',                          launch:'Femme Fatale',                           title:'Mon Laferte | Femme Fatale',                              cat:'Media / Player',                 mechanic:'Background video',                         obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/68df11c4975ba1ff1c567b70',           desc:'Landing de consumo de contenido: background video para impulsar descubrimiento y permanencia.',                                                                                                               metrics:{sessions:50,   er:12, engaged:6,   submissions:1,    optins:2,    completion:2,  ctr:8}},
+  {id:46, year:2025, region:'M\u00e9xico',    artist:'Oasis',                                launch:'Oasis Week',                             title:'Oasis Week',                                              cat:'Landing informativa / Contenido',mechanic:'Landing tem\u00e1tica',                     obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/68a7dd27f04c38c97250101c',           desc:'Landing promocional: presenta contenido clave de la campa\u00f1a y dirige al fan hacia la acci\u00f3n principal.',                                                                                            metrics:null},
+  {id:47, year:2025, region:'M\u00e9xico',    artist:'Rosal\u00eda',                         launch:'Nuevo \u00c1lbum',                        title:'Rosal\u00eda | Nuevo \u00c1lbum',                         cat:'Experiencia tem\u00e1tica / UI', mechanic:'Blur effect',                              obj:'Engagement',             status:'',           url:'https://sme.wyng.com/68f1ac9bb79e94639c308395',           desc:'Landing tem\u00e1tica: blur effect e interfaz conceptual para reforzar la identidad est\u00e9tica del nuevo \u00e1lbum.',                                                                                       metrics:null},
+  {id:48, year:2025, region:'M\u00e9xico',    artist:'Yeri Mua',                             launch:'De Chava',                               title:'Yeri Mua | De Chava',                                     cat:'Quiz / Trivia',                  mechanic:'Multiple choice / scoreboard',             obj:'Engagement',             status:'',           url:'https://sme.wyng.com/682657a007217e629914a662',           desc:'Landing de trivia: el fan responde preguntas con scoreboard para demostrar qu\u00e9 tan fan es.',                                                                                                            metrics:null},
+  {id:49, year:2025, region:'M\u00e9xico',    artist:'Yuri',                                 launch:'Tuya Para Siempre',                      title:'Yuri | Tuya Para Siempre Quiz',                           cat:'Quiz / Trivia',                  mechanic:'Multiple choice',                          obj:'Engagement',             status:'',           url:'https://sme.wyng.com/68edc9075b99141d747541a1',           desc:'Landing de trivia: el fan responde preguntas sobre el sencillo para participar.',                                                                                                                             metrics:null},
+  {id:50, year:2025, region:'US Latin',       artist:'Sony Music',                           launch:'—',                                      title:'12 Days of Christmas',                                    cat:'Calendario / Unlock diario',     mechanic:'12 cartas desbloqueables por d\u00eda',    obj:'Conversi\u00f3n / Concurso',status:'',         url:'https://sme.wyng.com/6924c743516b853142dd121e',           desc:'Calendario digital de 12 d\u00edas: cada carta desbloquea una sorpresa diaria y lleva al registro para participar por el premio.',                                                                            metrics:{sessions:1340, er:32, engaged:423, submissions:146,  optins:146,  completion:10, ctr:6}},
+  {id:51, year:2025, region:'US Latin',       artist:'Fonseca & Rub\u00e9n Blades',          launch:'Nunca Me Fui',                           title:'Fonseca & Rub\u00e9n Blades | Nunca Me Fui',              cat:'Experiencia tem\u00e1tica / UI', mechanic:'Landing tem\u00e1tica con animaciones',     obj:'Engagement',             status:'',           url:'https://sme.wyng.com/6812aa080ba4d1be87bd75da',           desc:'Landing tem\u00e1tica: animaciones y tratamiento visual para reforzar la identidad del sencillo.',                                                                                                            metrics:{sessions:18,   er:17, engaged:3,   submissions:1,    optins:2,    completion:6,  ctr:0}},
+  {id:52, year:2025, region:'US Latin',       artist:'Gale',                                 launch:'Lo Que Puede Pasar',                     title:'Gale | Muro de Lo Que Puede Pasar',                       cat:'UGC / Photo Lab',                mechanic:'Photo Lab / muro UGC',                     obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/69137dd7c470ab7c8d0b4d81',           desc:'Experiencia UGC visual: el fan personaliza una imagen para publicar en galer\u00eda o compartir en redes.',                                                                                                   metrics:{sessions:47,   er:32, engaged:15,  submissions:2,    optins:4,    completion:4,  ctr:2}},
+  {id:53, year:2025, region:'US Latin',       artist:'Gale',                                 launch:'Ser\u00eda Cool',                         title:'Gale | Ser\u00eda Cool',                                  cat:'Landing informativa / Contenido',mechanic:'Landing promocional',                      obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/68539ff567e1118433c12c41',           desc:'Landing promocional: presenta contenido clave del sencillo y dirige al fan hacia la acci\u00f3n principal.',                                                                                                  metrics:null},
+  {id:54, year:2025, region:'US Latin',       artist:'Mariangela',                           launch:'Aura',                                   title:'Mariangela | Aura Color Quiz',                            cat:'Quiz / Trivia',                  mechanic:'Aura color quiz',                          obj:'Engagement',             status:'',           url:'https://sme.wyng.com/688aa7dbda61ef73cd0d1437',           desc:'Landing de trivia: el fan descubre su aura color respondiendo preguntas relacionadas con el sencillo.',                                                                                                       metrics:null},
+  {id:55, year:2025, region:'US Latin',       artist:'Mon Laferte',                          launch:'Otra Noche de Llorar',                   title:'Mon Laferte | 1-800-llorar',                              cat:'UGC / Photo Lab',                mechanic:'Creador visual con carga de foto/video',   obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/67dd1768c92647f2beefc56e',           desc:'Experiencia UGC visual: el fan sube foto o video para crear una pieza relacionada con el sencillo.',                                                                                                          metrics:null},
+  {id:56, year:2025, region:'US Latin',       artist:'Mon Laferte',                          launch:'Esto es amor',                           title:'Mon Laferte | Esto es amor',                              cat:'UGC / Photo Lab',                mechanic:'Creador visual con carga de foto/video',   obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/687c055f7e73ac327e9a02af',           desc:'Experiencia UGC visual: el fan sube foto o video para crear una pieza relacionada con el sencillo.',                                                                                                          metrics:null},
+  {id:57, year:2025, region:'US Latin',       artist:'Mon Laferte',                          launch:'Femme Fatale',                           title:'Mon Laferte | Femme Fatale \u2014 Link Hub',               cat:'Smartlink / Link Hub',           mechanic:'P\u00e1gina con links clave',               obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/68dadb33a3e412cac1196c2d',           desc:'Hub de enlaces: centraliza accesos a streaming, videos, redes y contenidos clave del lanzamiento.',                                                                                                          metrics:null},
+  {id:58, year:2025, region:'US Latin',       artist:'Mon Laferte',                          launch:'La Tirana',                              title:'Mon Laferte | La Tirana',                                 cat:'UGC / Photo Lab',                mechanic:'Photo Lab',                                obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/68ad0c6e8b0ab6d55bbfa6d3',           desc:'Experiencia UGC visual: el fan personaliza una imagen relacionada con el sencillo para compartir.',                                                                                                           metrics:null},
+  {id:59, year:2025, region:'US Latin',       artist:'Rauw Alejandro',                       launch:'Carita Linda',                           title:'Rauw Alejandro \u2014 Carita Linda (Mosaic)',              cat:'Landing informativa / Contenido',mechanic:'Landing promocional / mosaic',             obj:'Awareness / Tr\u00e1fico',status:'',           url:'https://sme.wyng.com/67e57f248681fe4109388c20',           desc:'Landing mosaico: presenta contenido y participaciones UGC del sencillo en formato mosaico visual.',                                                                                                          metrics:null},
+  {id:60, year:2025, region:'US Latin',       artist:'Rauw Alejandro',                       launch:'Carita Linda',                           title:'Rauw Alejandro | Carita Linda',                           cat:'UGC / Photo Lab',                mechanic:'Creador visual con carga de foto/video',   obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/67eaeb3cb864487f322ee5be',           desc:'Experiencia UGC visual: el fan sube foto o video para crear una pieza relacionada con el sencillo.',                                                                                                          metrics:{sessions:237,  er:30, engaged:71,  submissions:22,   optins:21,   completion:8,  ctr:0}},
+  {id:61, year:2025, region:'US Latin',       artist:'Shakira',                              launch:'Spotify Anniversary',                    title:'Shakira | Photo Wall (Spotify Anniversary)',               cat:'UGC / Photo Lab',                mechanic:'Photo wall UGC',                           obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/6901899bfc7993bd54c582f4',           desc:'Muro UGC para el aniversario de Shakira en Spotify: los fans suben fotos para una galer\u00eda comunitaria.',                                                                                                 metrics:null},
+  {id:62, year:2025, region:'Argentina',      artist:'Carlos Vives',                         launch:'—',                                      title:'Carlos Vives | Ll\u00e9vate un cuadro autografiado',      cat:'Formulario / Concurso',          mechanic:'Formulario de participaci\u00f3n',          obj:'Captura / Registro',     status:'',           url:'https://sme.wyng.com/68f16bd3fdac4bfb963defc7',           desc:'Landing de concurso: el fan completa un formulario para participar por un cuadro autografiado.',                                                                                                             metrics:{sessions:742,  er:65, engaged:481, submissions:309,  optins:373,  completion:40, ctr:8}},
+  {id:63, year:2025, region:'Argentina',      artist:'Charly Garc\u00eda & Sting',           launch:'In the City',                            title:'Charly Garc\u00eda & Sting | In the City',                cat:'Formulario / Concurso',          mechanic:'Registro para preescucha / evento',        obj:'Captura / Registro',     status:'',           url:'https://sme.wyng.com/68ddb231e593fb44f7344693',           desc:'Landing de concurso: registro para participar por acceso a una preescucha o evento exclusivo.',                                                                                                               metrics:{sessions:528,  er:10, engaged:54,  submissions:2,    optins:0,    completion:0,  ctr:6}},
+  {id:64, year:2025, region:'Argentina',      artist:'Diego Torres',                         launch:'—',                                      title:'Diego Torres | Ll\u00e9vate un cuadro autografiado',      cat:'Formulario / Concurso',          mechanic:'Formulario de participaci\u00f3n',          obj:'Conversi\u00f3n / Concurso',status:'',         url:'https://sme.wyng.com/691f9af8118eac622eeb2ce4',           desc:'Landing de concurso: el fan completa un formulario para participar por un cuadro autografiado.',                                                                                                             metrics:{sessions:20690,er:54, engaged:11090,submissions:6620,optins:11771,completion:31, ctr:8}},
+  {id:65, year:2025, region:'Argentina',      artist:'Milo J',                               launch:'La Vida Era M\u00e1s Corta',             title:'Milo J | Escucha Exclusiva 2025',                         cat:'Formulario / Concurso',          mechanic:'Registro para preescucha / evento',        obj:'Captura / Registro',     status:'',           url:'https://sme.wyng.com/68d1a7319f0490e9a5ae71e5/preview',  desc:'Landing de concurso: el fan registra sus datos para participar por acceso a una escucha exclusiva.',                                                                                                          metrics:null},
+  {id:66, year:2025, region:'Argentina',      artist:'Ricky Martin',                         launch:'—',                                      title:'Ricky Martin | Viaje a Chile',                            cat:'Formulario / Concurso',          mechanic:'Formulario de concurso',                   obj:'Conversi\u00f3n / Concurso',status:'',         url:'https://sme.wyng.com/68d43cd66b44608a25d8b3d3',           desc:'Landing de concurso: el fan completa un formulario para participar por un viaje a Chile.',                                                                                                                    metrics:{sessions:27,   er:37, engaged:10,  submissions:6,    optins:9,    completion:15, ctr:4}},
+  {id:67, year:2025, region:'Chile',          artist:'Kapo',                                 launch:'Por si Alguien nos escucha',             title:'Kapo | Contest 2025',                                     cat:'UGC / Video',                    mechanic:'Video TikTok + formulario',                obj:'Conversi\u00f3n / Concurso',status:'',         url:'https://sme.wyng.com/kapo-xti',                           desc:'Concurso: los fans crean un video libre en TikTok usando el sonido oficial, registran sus datos y participan por un parlante port\u00e1til.',                                                                  metrics:null},
+  {id:68, year:2025, region:'Chile',          artist:'Princesa Alba',                        launch:'Conv\u00e9ncete Remix',                  title:'Princesa Alba | Conv\u00e9ncete Remix',                   cat:'Calendario / Unlock diario',     mechanic:'Contenido por etapas + concurso TikTok',  obj:'Conversi\u00f3n / Concurso',status:'',         url:'https://sme.wyng.com/princesaalba-convencete-remix',      desc:'Experiencia por etapas: contenidos exclusivos que se liberan progresivamente con cierre en concurso de TikTok.',                                                                                             metrics:{sessions:18,   er:22, engaged:4,   submissions:3,    optins:6,    completion:17, ctr:0}},
+  {id:69, year:2025, region:'Chile',          artist:'Young Cister',                         launch:'—',                                      title:'Young Cister | Se Buscan Fans',                           cat:'Registro / Fanbase',             mechanic:'Formulario de registro fanbase',           obj:'Fanbase / Comunidad',    status:'',           url:'https://sme.wyng.com/68e96003b48f577270960608',           desc:'Registro de fans: los usuarios dejan sus datos para recibir novedades exclusivas y posibles sorpresas del artista.',                                                                                          metrics:{sessions:6,    er:33, engaged:2,   submissions:0,    optins:0,    completion:0,  ctr:0}},
+  {id:70, year:2026, region:'M\u00e9xico',    artist:'AC/DC',                                launch:'Thunder Quiz',                           title:'AC/DC Thunder Quiz | Gana boletos',                        cat:'Quiz / Trivia',                  mechanic:'Trivia 3 preguntas / pase doble',          obj:'Conversi\u00f3n / Concurso',status:'Finalizada',url:'https://sme.wyng.com/69b784a0e6cace1fc4016971',          desc:'Landing de trivia para AC/DC: el fan responde 3 preguntas y completa el flujo para participar por un pase doble al concierto.',                                                                               metrics:{sessions:2990, er:23, engaged:692, submissions:475,  optins:860,  completion:15, ctr:1}},
+  {id:71, year:2026, region:'M\u00e9xico',    artist:'AC/DC',                                launch:'Highway To M\u00e9xico',                 title:'AC/DC | P\u00f3sters Highway To M\u00e9xico',             cat:'UGC / Photo Lab',                mechanic:'UGC poster creativo / exhibici\u00f3n pop-up',obj:'Conversi\u00f3n / Concurso',status:'Finalizada',url:'https://sme.wyng.com/69979337ca3874ebb417af9c',          desc:'Experiencia UGC para AC/DC: el fan crea un p\u00f3ster creativo para participar en una exhibici\u00f3n pop-up.',                                                                                              metrics:{sessions:11510,er:16, engaged:1810,submissions:87,   optins:122,  completion:1,  ctr:1}},
+  {id:72, year:2026, region:'M\u00e9xico',    artist:'Dani Mart\u00edn',                     launch:'Meet & Greet CDMX 2026',                 title:'Dani Mart\u00edn | Meet & Greet CDMX 2026',               cat:'Formulario / Concurso',          mechanic:'Formulario + pregunta abierta',            obj:'Conversi\u00f3n / Concurso',status:'Finalizada',url:'https://sme.wyng.com/69939619740cfbde1d9cc41a',          desc:'Landing de concurso: el fan completa un formulario con pregunta abierta para participar por un meet & greet en CDMX.',                                                                                        metrics:{sessions:1870, er:53, engaged:992, submissions:432,  optins:628,  completion:20, ctr:10}},
+  {id:73, year:2026, region:'M\u00e9xico',    artist:'Cri-Cri',                              launch:'Rat\u00f3n Vaquero',                     title:'El Rat\u00f3n Vaquero 90 Aniversario',                    cat:'Tarjeta / Dedicatoria',          mechanic:'Carta personalizada descargable',          obj:'Conversi\u00f3n / Concurso',status:'',          url:'https://sme.wyng.com/69fbf81c3d2690f66179673c',          desc:'Dedicatoria visual del 90 aniversario: los fans crean una carta personalizada para dedicarla a alguien especial.',                                                                                           metrics:null},
+  {id:74, year:2026, region:'M\u00e9xico',    artist:'Sabino',                               launch:'Genaro Presenta Vol. II',                title:'Genaro Presenta: Gana con tu mascota',                    cat:'UGC / Video',                    mechanic:'Pre-save + video TikTok + formulario',     obj:'Pre-save / Streaming',   status:'',           url:'https://sme.wyng.com/69f17182df23d7462b755f74',           desc:'Concurso: el fan hace pre-save, sube un video con su mascota usando audios oficiales y participa por una cobija.',                                                                                            metrics:{sessions:19,   er:32, engaged:6,   submissions:1,    optins:2,    completion:5,  ctr:21}},
+  {id:75, year:2026, region:'M\u00e9xico',    artist:'Ha*Ash',                               launch:'Si Me Hubieras Llamado',                 title:'Ha*Ash | Si Me Hubieras Llamado',                         cat:'Quiz / Trivia',                  mechanic:'TikTok follow + trivia + formulario',      obj:'Engagement',             status:'',           url:'https://sme.wyng.com/69fa470ab71963702e0b8229',           desc:'Concurso: los usuarios siguen TikTok, responden trivia, registran datos y participan por Alexa + peluche.',                                                                                                   metrics:{sessions:2580, er:37, engaged:943, submissions:559,  optins:1002, completion:21, ctr:3}},
+  {id:76, year:2026, region:'M\u00e9xico',    artist:'Kenia Os',                             launch:'K de Karma',                             title:'K de Karma Tour | Kenia Os',                              cat:'UGC / Mensajes',                 mechanic:'Mensaje abierto en muro de fans',          obj:'Conversi\u00f3n / Concurso',status:'',          url:'https://sme.wyng.com/69cb721c6ff1673b9b2c6781',          desc:'Muro UGC del K de Karma Tour: los fans escriben un mensaje para el muro p\u00fablico de la gira.',                                                                                                           metrics:{sessions:31740,er:17, engaged:5470,submissions:295,  optins:520,  completion:1,  ctr:2}},
+  {id:77, year:2026, region:'M\u00e9xico',    artist:'Kenia Os',                             launch:'Activa tu Karma',                        title:'Kenia Os | Activa tu Karma',                              cat:'UGC / Video',                    mechanic:'Karma selector + TikTok UGC contest',      obj:'Conversi\u00f3n / Concurso',status:'Finalizada',url:'https://sme.wyng.com/69a6233afbc2daa904621d51',          desc:'Concurso UGC: el fan elige su karma, crea un video en TikTok/Reels y comparte el link para participar.',                                                                                                     metrics:{sessions:3220, er:75, engaged:2430,submissions:436,  optins:834,  completion:13, ctr:9}},
+  {id:78, year:2026, region:'M\u00e9xico',    artist:'Kenia Os',                             launch:'T\u00fa Y Yo X Siempre',                 title:'Kenia Os | Dedica T\u00fa Y Yo X Siempre',                cat:'Tarjeta / Dedicatoria',          mechanic:'Mensaje personalizado / carta compartible',obj:'Engagement',             status:'',           url:'https://sme.wyng.com/698ab3e690add56cec9470ef',           desc:'Experiencia de dedicatoria: el fan crea un mensaje personalizado para compartir.',                                                                                                                            metrics:{sessions:6080, er:33, engaged:1980,submissions:855,  optins:1684, completion:13, ctr:0}},
+  {id:79, year:2026, region:'M\u00e9xico',    artist:'Kenia Os',                             launch:'K de Karma',                             title:'Kenia Os | K de Karma',                                   cat:'Generador visual / Descargable', mechanic:'Creador de imagen tipo letra descargable', obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/696058b9b6a3ba4e43e2e117',           desc:'Registro para fans: el usuario genera una imagen tipo letra inspirada en el sencillo para descargar o compartir.',                                                                                            metrics:{sessions:4230, er:77, engaged:3270,submissions:3350, optins:5929, completion:71, ctr:7}},
+  {id:80, year:2026, region:'M\u00e9xico',    artist:'Lila Downs',                           launch:'Cambias Mi Mundo',                       title:'Lila Downs | Cambias Mi Mundo',                           cat:'Landing informativa / Contenido',mechanic:'Card reveal / content unlock',             obj:'Awareness / Tr\u00e1fico',status:'Finalizada', url:'https://sme.wyng.com/697e8130449d45d9422dc957',          desc:'Landing: card reveal y desbloqueo de contenido para generar tr\u00e1fico al ecosistema digital.',                                                                                                            metrics:{sessions:2390, er:30, engaged:720, submissions:49,   optins:72,   completion:2,  ctr:1}},
+  {id:81, year:2026, region:'M\u00e9xico',    artist:'Michael Jackson',                      launch:'Themed Dance Party CDMX',                title:'Michael Jackson Themed Dance Party CDMX',                 cat:'Quiz / Trivia',                  mechanic:'Trivia + formulario por pase a evento',   obj:'Conversi\u00f3n / Concurso',status:'',          url:'https://sme.wyng.com/69f26f8b4a3208c70e7102b4',          desc:'Concurso en CDMX: los fans responden trivia, completan registro y participan por un pase para la Themed Dance Party.',                                                                                        metrics:{sessions:86,   er:55, engaged:47,  submissions:23,   optins:39,   completion:26, ctr:1}},
+  {id:82, year:2026, region:'M\u00e9xico',    artist:'Shakira',                              launch:'Ruta del Tour',                          title:'Shakira | Ruta del Tour en M\u00e9xico',                  cat:'Mapa interactivo',               mechanic:'Tour route map / narrative experience',    obj:'Engagement',             status:'Live',       url:'https://sme.wyng.com/69af9d55cdd529aaac9ce1db',           desc:'Mapa animado del tour de Shakira en M\u00e9xico: el fan recorre visualmente las ciudades y descubre momentos clave de cada parada.',                                                                          metrics:{sessions:92,   er:54, engaged:50,  submissions:6,    optins:7,    completion:2,  ctr:0}},
+  {id:83, year:2026, region:'M\u00e9xico',    artist:'Soda Stereo',                          launch:'Vive en el Palacio de los Deportes',     title:'Vive Soda Stereo en el Palacio de los Deportes',          cat:'Quiz / Trivia',                  mechanic:'Trivia + pase doble al concierto',         obj:'Conversi\u00f3n / Concurso',status:'Finalizada',url:'https://sme.wyng.com/69cbb27176f58d801b3cdd67',          desc:'Landing de trivia: el fan responde preguntas y completa el flujo para participar por un pase doble al concierto.',                                                                                            metrics:{sessions:6030, er:12, engaged:702, submissions:588,  optins:777,  completion:9,  ctr:1}},
+  {id:84, year:2026, region:'US Latin',       artist:'Carlos Vives',                         launch:'Te Dedico',                              title:'Carlos Vives | Te Dedico',                                cat:'UGC / Photo Lab',                mechanic:'UGC foto/video + pre-save',                obj:'Pre-save / Streaming',   status:'Live',       url:'https://sme.wyng.com/696edd801b7b7c7e34540609',           desc:'Landing UGC: los fans comparten foto o video con dedicatoria, participan por premios y hacen pre-save del sencillo.',                                                                                         metrics:{sessions:4470, er:38, engaged:1720,submissions:203,  optins:406,  completion:4,  ctr:2}},
+  {id:85, year:2026, region:'US Latin',       artist:'Fonseca',                              launch:'Antes que el tiempo se vaya',            title:'C\u00e1psula del tiempo de Fonseca',                      cat:'UGC / Mensajes',                 mechanic:'C\u00e1psula del tiempo con mensajes',     obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/69cd92edbfa8a69b497d0302',           desc:'C\u00e1psula del tiempo digital: los fans dejan mensaje y foto opcional para formar un recuerdo colectivo.',                                                                                                  metrics:{sessions:139,  er:13, engaged:18,  submissions:10,   optins:20,   completion:7,  ctr:2}},
+  {id:86, year:2026, region:'US Latin',       artist:'Sony Music',                           launch:'Rom\u00e1nticas en Espa\u00f1ol',         title:'Dedica una Canci\u00f3n | Rom\u00e1nticas en Espa\u00f1ol',cat:'Tarjeta / Dedicatoria',         mechanic:'Carta personalizada / canci\u00f3n dedicada',obj:'Engagement',            status:'',           url:'https://sme.wyng.com/697ea03be8d58f33319a7c51',           desc:'Experiencia de dedicatoria musical: el usuario crea una carta personalizada para dedicar una canci\u00f3n rom\u00e1ntica a una persona especial.',                                                             metrics:{sessions:152,  er:28, engaged:43,  submissions:4,    optins:4,    completion:3,  ctr:1}},
+  {id:87, year:2026, region:'US Latin',       artist:'Domelipa',                             launch:'Brindis Pal Despecho',                   title:'Domelipa | Coronas pal Despecho',                         cat:'UGC / Mensajes',                 mechanic:'Campo abierto de historia personal',       obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/698ca3b204a29626f881cd26',           desc:'Landing UGC de Domelipa: los fans comparten una historia de despecho o amor t\u00f3xico dentro de la campa\u00f1a.',                                                                                          metrics:null},
+  {id:88, year:2026, region:'US Latin',       artist:'Mon Laferte',                          launch:'Femme Fatale',                           title:'Mon Laferte | Femme Fatale Cards',                        cat:'Juego interactivo',              mechanic:'Femme Fatale cards',                       obj:'Engagement',             status:'',           url:'https://sme.wyng.com/68c792a734a960c991f09c2f',           desc:'Landing gamificada: el fan interact\u00faa con Femme Fatale cards para descubrir su arquetipo y reforzar el concepto del \u00e1lbum.',                                                                         metrics:{sessions:38,   er:32, engaged:12,  submissions:4,    optins:6,    completion:11, ctr:0}},
+  {id:89, year:2026, region:'US Latin',       artist:'Shakira',                              launch:'Birthday',                               title:'Shakira | Birthday',                                      cat:'UGC / Photo Lab',                mechanic:'Muro UGC de cumplea\u00f1os',              obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/697a6809089cd2e3499f9030',           desc:'Muro UGC para felicitar a Shakira: los fans suben foto o video y pueden ver las felicitaciones de la comunidad.',                                                                                             metrics:{sessions:20530,er:56, engaged:11430,submissions:3190,optins:6376, completion:14, ctr:2}},
+  {id:90, year:2026, region:'US Latin',       artist:'Silvestre Dangond & Manuel Turizo',    launch:'El Pacto',                               title:'Silvestre Dangond & Manuel Turizo | El Pacto',            cat:'UGC / Mensajes',                 mechanic:'Confesi\u00f3n abierta + muro de mensajes', obj:'UGC / Social',          status:'Finalizada', url:'https://sme.wyng.com/699644dc037ef87dace4d65a',           desc:'Experiencia UGC de mensajes: el fan deja una respuesta o dedicatoria en un muro comunitario.',                                                                                                               metrics:{sessions:1680, er:21, engaged:356, submissions:271,  optins:542,  completion:16, ctr:0}},
+  {id:91, year:2026, region:'US Latin',       artist:'Rauw Alejandro',                       launch:'Dando Vueltas',                          title:'Team Rauw | Dando Vueltas',                               cat:'Generador visual / Descargable', mechanic:'Card creator / estampa futbolera',         obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/69e69a8245732d617c42b418',           desc:'Card Creator de Team Rauw: el fan sube su foto, nombre y n\u00famero para generar una estampa futbolera personalizada.',                                                                                      metrics:{sessions:4770, er:77, engaged:3660,submissions:2960, optins:5916, completion:53, ctr:1}},
+  {id:92, year:2026, region:'US Latin',       artist:'Trueno',                               launch:'X UNAS LLANTAS',                         title:'Trueno | X UNAS LLANTAS',                                 cat:'UGC / Mensajes',                 mechanic:'Muro de respuestas por pa\u00eds',          obj:'UGC / Social',           status:'',           url:'https://sme.wyng.com/69e6a55b3d0d8c74c8f71451',           desc:'Muro regional de Trueno: los fans comparten c\u00f3mo dicen una palabra en su pa\u00eds y sus respuestas se muestran como cards.',                                                                             metrics:{sessions:44,   er:34, engaged:15,  submissions:11,   optins:18,   completion:14, ctr:7}},
+  {id:93, year:2026, region:'CAC',            artist:'Tyler, The Creator',                   launch:'Giveaway Parque Viva',                   title:'Giveaway Tyler, The Creator',                             cat:'Formulario / Concurso',          mechanic:'Registro / entradas + vinilo',             obj:'Conversi\u00f3n / Concurso',status:'Finalizada',url:'https://sme.wyng.com/69af610c2424257d16e1eed0',          desc:'Concurso en CAC: los fans completan registro para participar por entradas dobles al concierto y un vinilo exclusivo.',                                                                                        metrics:{sessions:10480,er:26, engaged:2730,submissions:1820, optins:2783, completion:17, ctr:2}},
+  {id:94, year:2026, region:'CAC',            artist:'Jorge Drexler',                        launch:'Tarac\u00e1',                             title:'Jorge Drexler | Escuch\u00e1 Tarac\u00e1 Antes Que Nadie',cat:'Formulario / Concurso',          mechanic:'Form + Instagram / sesi\u00f3n exclusiva', obj:'Conversi\u00f3n / Concurso',status:'Finalizada',url:'https://sme.wyng.com/69ab2a981aa261aa96365fee',          desc:'Concurso: registro para participar por acceso a una sesi\u00f3n de escucha exclusiva con din\u00e1mica en Instagram.',                                                                                        metrics:{sessions:3170, er:19, engaged:591, submissions:425,  optins:450,  completion:13, ctr:2}},
+  {id:95, year:2026, region:'US Latin',       artist:'Romeo Santos',                         launch:'Concert Contest',                        title:'Romeo Santos | Concert Contest',                          cat:'Formulario / Concurso',          mechanic:'Sorteo / trip giveaway form',              obj:'Conversi\u00f3n / Concurso',status:'Finalizada',url:'https://sme.wyng.com/698657990f7e87cfa4b7db2b',          desc:'Concurso: registro para participar por un viaje con hotel y transporte para ver a Romeo Santos en Miami.',                                                                                                   metrics:{sessions:7220, er:64, engaged:4600,submissions:3870, optins:11608,completion:52, ctr:10}}
+];
+
+var activeRegion='all', activeCat='all', activeYear='all', activeMetric='all', activeArtist='all';
+
+// Build artist dropdown
+(function(){
+  var seen={}, artists=[];
+  for(var i=0;i<campaigns.length;i++){
+    var a=campaigns[i].artist;
+    if(!seen[a]){seen[a]=true;artists.push(a);}
+  }
+  artists.sort(function(a,b){return a.localeCompare(b,'es');});
+  var sel=document.getElementById('artist-select');
+  var opt0=document.createElement('option');
+  opt0.value='all';opt0.textContent='Todos los artistas';
+  sel.appendChild(opt0);
+  for(var j=0;j<artists.length;j++){
+    var opt=document.createElement('option');
+    opt.value=artists[j];opt.textContent=artists[j];
+    sel.appendChild(opt);
+  }
+  sel.addEventListener('change',function(){activeArtist=this.value;renderGrid();});
+})();
+
+var METRIC_DEFS=[
+  {key:'sessions',   val:function(m){return fmtN(m.sessions);},   cls:'',     name:'Sesiones',   full:'Visitor Sessions'},
+  {key:'er',         val:function(m){return m.er+'%';},            cls:'green',name:'Engagement', full:'Engagement Rate'},
+  {key:'optins',     val:function(m){return fmtN(m.optins);},      cls:'',     name:'Opt-Ins',    full:'Suscripciones'},
+  {key:'submissions',val:function(m){return fmtN(m.submissions);}, cls:'',     name:'Env\u00edos', full:'Form Submissions'},
+  {key:'completion', val:function(m){return m.completion+'%';},    cls:'',     name:'Completion', full:'Form Completion Rate'},
+  {key:'ctr',        val:function(m){return m.ctr+'%';},           cls:'',     name:'CTR',        full:'Click-Through Rate'}
+];
+
+function fmtN(n){
+  if(n===null||n===undefined)return'--';
+  if(n>=1000000)return(n/1000000).toFixed(1).replace(/\.0$/,'')+'M';
+  if(n>=1000)return(n/1000).toFixed(1).replace(/\.0$/,'')+'k';
+  return String(n);
+}
+
+function passesMetric(c){
+  var m=c.metrics;
+  switch(activeMetric){
+    case 'all':         return true;
+    case 'has_metrics': return !!m;
+    case 'eng_high':    return m&&m.er>=50;
+    case 'eng_mid':     return m&&m.er>=20&&m.er<50;
+    case 'eng_low':     return m&&m.er<20;
+    case 'optin_1k':    return m&&m.optins>=1000;
+    case 'optin_500':   return m&&m.optins>=500;
+    case 'sess_10k':    return m&&m.sessions>=10000;
+    case 'sess_1k':     return m&&m.sessions>=1000;
+    default: return true;
+  }
+}
+
+function getFiltered(){
+  return campaigns.filter(function(c){
+    var r  = activeRegion==='all'||c.region===activeRegion;
+    var ct = activeCat==='all'||c.cat===activeCat;
+    var y  = activeYear==='all'||c.year===parseInt(activeYear);
+    var ar = activeArtist==='all'||c.artist===activeArtist;
+    return r&&ct&&y&&ar&&passesMetric(c);
+  });
+}
+
+function statusHTML(s){
+  if(!s||s==='')return'<span class="card-status status-none">--</span>';
+  if(s==='Live')return'<span class="card-status status-live">\u25cf Live</span>';
+  return'<span class="card-status status-fin">Finalizada</span>';
+}
+
+function openModal(id){
+  var c=null;
+  for(var i=0;i<campaigns.length;i++){if(campaigns[i].id===id){c=campaigns[i];break;}}
+  if(!c)return;
+  var info=CAT_INFO[c.cat]||{cls:'cat-landing',lbl:c.cat};
+  var tagEl=document.getElementById('modal-tag');
+  tagEl.textContent=info.lbl; tagEl.className='modal-tag '+info.cls;
+  document.getElementById('modal-title').textContent=c.title;
+  document.getElementById('modal-launch').textContent=c.artist+' \u00b7 '+c.launch+' \u00b7 '+c.region+' \u00b7 '+c.year;
+  document.getElementById('modal-desc').textContent=c.desc;
+  document.getElementById('modal-region').innerHTML=c.region+' \u00b7 '+c.year+'&nbsp;&nbsp;'+statusHTML(c.status);
+  document.getElementById('modal-link').href=c.url;
+  var mc=document.getElementById('modal-metrics-content');
+  if(c.metrics){
+    var html='<div class="modal-metrics-grid">';
+    for(var j=0;j<METRIC_DEFS.length;j++){
+      var d=METRIC_DEFS[j];
+      html+='<div class="modal-metric">'
+        +'<span class="modal-metric-val '+d.cls+'">'+d.val(c.metrics)+'</span>'
+        +'<span class="modal-metric-name">'+d.name+'</span>'
+        +'<span class="modal-metric-full">'+d.full+'</span>'
+        +'</div>';
+    }
+    html+='</div>';
+    mc.innerHTML=html;
+  } else {
+    mc.innerHTML='<div class="modal-no-metrics">Sin m\u00e9tricas disponibles para esta experiencia.</div>';
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModalDirect(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('modal-overlay'))closeModalDirect();
+}
+
+function renderGrid(){
+  var filtered=getFiltered();
+  document.getElementById('catalog-count').textContent=filtered.length+' experiencias';
+  var grid=document.getElementById('catalog-grid');
+  if(!filtered.length){
+    grid.innerHTML='<div class="empty-state">Sin resultados para esta combinaci\u00f3n de filtros.</div>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<filtered.length;i++){
+    var c=filtered[i];
+    var info=CAT_INFO[c.cat]||{cls:'cat-landing',lbl:c.cat};
+    html+='<div class="card">'
+      +'<div class="card-num">#'+String(c.id).padStart(2,'0')+'</div>'
+      +'<span class="card-tag '+info.cls+'"><span class="card-tag-dot"></span>'+info.lbl+'</span>'
+      +'<div class="card-launch">'+c.artist+' \u2014 '+c.launch+'</div>'
+      +'<div class="card-title">'+c.title+'</div>'
+      +'<div class="card-mechanic">'+c.mechanic+'</div>'
+      +'<div class="card-obj">'+c.obj+'</div>'
+      +'<div class="card-desc">'+c.desc+'</div>'
+      +(c.metrics
+        ?'<div class="card-metrics-badge" onclick="openModal('+c.id+')">&#x1F4CA; Ver m\u00e9tricas</div>'
+        :'<div class="card-no-metrics">Sin m\u00e9tricas</div>')
+      +'<div class="card-footer">'
+        +'<div class="card-meta">'
+          +'<span class="card-region">'+c.region+' \u00b7 '+c.year+'</span>'
+          +statusHTML(c.status)
+        +'</div>'
+        +'<a class="card-link" href="'+c.url+'" target="_blank">Ver &#x2197;</a>'
+      +'</div>'
+    +'</div>';
+  }
+  grid.innerHTML=html;
+}
+
+document.querySelectorAll('[data-region]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-region]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');activeRegion=b.dataset.region;renderGrid();});});
+document.querySelectorAll('[data-cat]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-cat]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');activeCat=b.dataset.cat;renderGrid();});});
+document.querySelectorAll('[data-year]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-year]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');activeYear=b.dataset.year;renderGrid();});});
+document.querySelectorAll('[data-metric]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-metric]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');activeMetric=b.dataset.metric;renderGrid();});});
+</script>
+</body>
+</html>
