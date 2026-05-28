@@ -501,6 +501,8 @@ document.querySelectorAll('[data-region]').forEach(function(b){b.addEventListene
 document.querySelectorAll('[data-cat]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-cat]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');activeCat=b.dataset.cat;renderGrid();});});
 document.querySelectorAll('[data-year]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-year]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');activeYear=b.dataset.year;renderGrid();});});
 document.querySelectorAll('[data-metric]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-metric]').forEach(function(x){x.classList.remove('active');});b.classList.add('active');activeMetric=b.dataset.metric;renderGrid();});});
+
+renderGrid();
 </script>
 </body>
 </html>
